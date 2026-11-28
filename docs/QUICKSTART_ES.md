@@ -1,8 +1,8 @@
-# Aimtrainer UT99 1.0.0 — instalar y jugar
+# Aimtrainer UT99 1.1.0-rc1 — instalar y jugar
 
 Esta versión vuelve al entrenamiento local dentro de UT. **No requiere Python, IGPlus ni programas auxiliares.**
 
-1. Cierra UT y extrae `UTAT-1.0.0.zip` en una copia de UT99 469e, conservando las carpetas.
+1. Cierra UT y extrae `UTAT-1.1.0-rc1.zip` en una copia de UT99 469e, conservando las carpetas.
 2. Reemplaza `System/UTAT.u`, `System/UTAT.int` y `Maps/DM-UTAT-Room.unr`. No borres tus ini.
 3. Abre el juego normalmente y entra a **Mods → UT99 Aimtrainer**.
 4. Elige arma, tipo de blanco, distancia, tamaño y duración. Pulsa **Start training**.
@@ -12,7 +12,13 @@ Hay once armas clásicas, con secundarios disponibles, munición infinita, tres 
 
 El accuracy cuenta trazas/balas, proyectiles o fragmentos según el disparo. El splash cuenta una vez por unidad; Pulse secundario muestra tiempo de contacto del beam aparte. Compara la misma arma y el mismo disparo, con varias rondas. El mod no detecta ni cambia DPI: usa tus ajustes normales del mouse y del cliente.
 
-## Nuevas opciones
+## Comparar y repetir
+
+Elige arma, blancos, distancia, tamaño y una duración con límite. Abre **Compare sensitivities**, escribe A y B (por ejemplo 1.8 y 2.0) y pulsa **Start comparison**. El DPI es una anotación opcional: mantenlo fijo al comparar. Harás cuatro rondas, A–B con un recorrido y B–A con otro. Dispara de nuevo después de cada resultado para continuar. Para interrumpir usa Cancel round o la consola `AimStop`. La sensibilidad anterior se recupera después de cada ronda. La última pantalla muestra accuracy, impactos por minuto y contacto del beam para cada sensibilidad y cada intento. No declara un ganador.
+
+**My progress** permite elegir un ejercicio entre las últimas 64 rondas cronometradas completas. Separa por arma, blancos, tamaño, distancia, tiempo, tipo de disparo y recorrido aleatorio o emparejado. Consulta promedio, mejor precisión, rango y últimos intentos. **Repeat last exercise** inicia una práctica aleatoria con el arma y las opciones de la última ronda. No repite la secuencia A/B.
+
+## Opciones de entrenamiento
 
 - **Static:** blancos quietos.
 - **Lateral strafe:** movimiento lateral.

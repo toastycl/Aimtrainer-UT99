@@ -32,7 +32,7 @@ function bool CanConfigure()
     G = UTATGame(Level.Game);
     if (G == None || Level.NetMode != NM_Standalone)
         return False;
-    if (G.Running)
+    if (G.Running || (G.AB!=None && G.AB.Active))
     {
         ClientMessage("Stop the session before changing configuration.");
         return False;
@@ -140,7 +140,9 @@ exec function Fire(optional float F)
         if(Level.TimeSeconds-G.ResultsAt>=0.25)
         {
             G.ResultsDismissed=True;
-            ShowTrainingPanel();
+            if(G.AB!=None && G.AB.Active)
+            { G.AB.Leg++;G.NextLeg(Self); }
+            else ShowTrainingPanel();
         }
         return;
     }
@@ -208,13 +210,20 @@ exec function AimStart()
 {
     EnsureSettings();
     if (UTATGame(Level.Game) != None)
+    {
+        if(UTATGame(Level.Game).AB!=None && UTATGame(Level.Game).AB.Active) return;
+        UTATGame(Level.Game).AB=None;
         UTATGame(Level.Game).StartSession(Self);
+    }
 }
 
 exec function AimStop()
 {
     if (UTATGame(Level.Game) != None)
+    {
         UTATGame(Level.Game).FinishSession(False);
+        UTATGame(Level.Game).EndAB();
+    }
 }
 
 exec function AimRestore()

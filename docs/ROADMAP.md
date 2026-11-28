@@ -9,11 +9,16 @@
 - Last ten rounds in native paginated UI, persisted in the mod's own configuration.
 - Standalone installation without Python/helper requirements for players.
 
+## In test: 1.1.0-rc1
+
+- Timed four-leg sensitivity comparisons, two paired routes and pooled/per-leg results.
+- Local progress by exercise over 64 completed timed rounds and quick repeat.
+
 ## Future ideas — not implemented
 
-- Optional repeatable layouts/movement seeds for sensitivity comparisons; retain random practice.
+- Shareable or manually chosen seeds outside A/B.
 - Additional focused flick/tracking/combo exercises alongside unrestricted practice.
-- Dedicated comparison view with matched settings and more complete input metadata.
+- Guided CTF routines and an expanded practice room.
 
 ## Deferred
 

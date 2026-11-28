@@ -142,8 +142,45 @@ function Tick(float Delta)
         Check(HistoryPanel.Painted,"history pagination renders without leaving setup");
         HistoryPanel.Notify(HistoryPanel.BackButton,HistoryPanel.DE_Click);
         Check(WC.bUWindowActive && Panel.DurationControl.GetSelectedIndex()==1,"closing history preserves setup after results");
+        FindPanel();CheckComparison();
         Log("DONE failures="$Failures,'UTATClientTest'); ConsoleCommand("exit"); Stage=99;
     }
+}
+function CheckComparison()
+{
+    local UTATComparePanel D;
+    local UTATProgressPanel Progress;
+    local int I,N;
+    local float Previous;
+    local vector Routes[4];
+    Previous=P.MouseSensitivity;
+    Panel.Notify(Panel.ProgressButton,Panel.DE_Click);
+    Progress=UTATProgressPanel(UTATProgressWindow(WC.Root.FindChildWindow(class'UTATProgressWindow',True)).ClientArea);
+    Check(Progress!=None && Progress.Store.CompletedCount>0,"progress opens with completed timed rounds");
+    Progress.Notify(Progress.Back,Progress.DE_Click);
+    Panel.ExerciseControl.SetSelectedIndex(3);
+    Panel.Notify(Panel.CompareButton,Panel.DE_Click);
+    D=UTATComparePanel(UTATCompareWindow(WC.Root.FindChildWindow(class'UTATCompareWindow',True)).ClientArea);
+    D.A.SetValue("1.8");D.B.SetValue("1.8");D.Notify(D.Start,D.DE_Click);
+    Check(!G.Running && D.Status!="","comparison rejects identical sensitivities");
+    D.B.SetValue("2.0");D.DPI.SetValue("800");D.Notify(D.Start,D.DE_Click);
+    for(I=0;I<4;I++) {
+        Check(G.Running && G.AB.Active && G.AB.Leg==I && Abs(P.MouseSensitivity-G.AB.Sens(I))<0.001,"A/B leg applies selected sensitivity");
+        if(!G.Running) return;
+        G.UpdateRound(0.4*Level.TimeDilation);Routes[I]=G.Targets[1].Location;
+        G.Shots=10;G.Hits=I+4;G.FireMask=1;
+        G.UpdateRound(31*Level.TimeDilation);
+        Check(!G.Running && Abs(P.MouseSensitivity-Previous)<0.001,"sensitivity restored on result");
+        if(I<3) {G.ResultsAt=Level.TimeSeconds-1;P.Fire(0);}
+    }
+    Check(VSize(Routes[0]-Routes[1])<0.01 && VSize(Routes[2]-Routes[3])<0.01 && VSize(Routes[0]-Routes[2])>1,"A/B pairs share phase and second route differs");
+    Check(G.AB.Finished && !G.AB.Active && G.AB.Metric(0,3)=="55% / 11" && G.AB.DPI==800,"comparison preserves four scores and weighted rate");
+    G.StartAB(P,1.8,2,0);N=P.Settings.CompletedCount;P.AimStop();
+    Check(!G.Running && !G.AB.Active && P.MouseSensitivity==Previous && P.Settings.CompletedCount==N,"cancel restores sensitivity and excludes partial from progress");
+    P.ShowTrainingPanel();FindPanel();Panel.ExerciseControl.SetSelectedIndex(0);
+    Panel.Notify(Panel.RepeatButton,Panel.DE_Click);
+    Check(G.Running && G.AB==None && G.ExerciseMode==3 && G.SessionDuration==30,"repeat restores the actual last exercise in normal practice");
+    P.AimStop();
 }
 defaultproperties
 {

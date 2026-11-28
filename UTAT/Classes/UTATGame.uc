@@ -1,4 +1,7 @@
 class UTATGame extends DeathMatchPlus;
+var UTATComparison AB;
+var float PendingA,PendingB;
+var int PendingDPI;
 var UTATPlayer Trainee;
 var UTATTarget Targets[3];
 var UTATShot ActiveShot;
@@ -17,6 +20,29 @@ var rotator AnchorRotation;
 var string Snapshot, LastSummary;
 var bool SmokeTest, ClientTest,OpenSetup,ArsenalTest,ArsenalAlt;
 
+function StartAB(UTATPlayer P,float A,float B,int DPI)
+{
+    if(Running || A<0.01 || B<0.01 || A>100 || B>100 || A==B || P.Settings.Duration<=0) return;
+    AB=new(None) class'UTATComparison';
+    AB.Active=True;AB.Seed=Rand(65535);AB.SensA=A;AB.SensB=B;AB.Original=P.MouseSensitivity;AB.DPI=DPI;
+    NextLeg(P);
+}
+function NextLeg(UTATPlayer P)
+{
+    if(AB==None || !AB.Active || Running) return;
+    P.UpdateSensitivity(AB.Sens(AB.Leg));
+    StartSession(P);
+    if(!Running) EndAB();
+}
+function EndAB()
+{
+    if(AB!=None && AB.Active)
+    {
+        if(Trainee!=None) Trainee.UpdateSensitivity(AB.Original);
+        AB.Active=False;
+    }
+}
+
 function InitGame(string Options, out string Error)
 {
     Super.InitGame(Options, Error);
@@ -30,6 +56,8 @@ function InitGame(string Options, out string Error)
     TrainingTest=HasOption(Options,"TrainingTest");
     PendingDistance=Clamp(GetIntOption(Options,"LabDistance",0),0,3);
     PendingSize=Clamp(GetIntOption(Options,"LabSize",0),0,2);
+    PendingA=float(ParseOption(Options,"SensA"));PendingB=float(ParseOption(Options,"SensB"));
+    PendingDPI=Clamp(GetIntOption(Options,"DPI",0),0,64000);
     PendingWeapon=Clamp(GetIntOption(Options,"LabWeapon",0),0,10);
     PendingExercise=Clamp(GetIntOption(Options,"LabExercise",0),0,3);
     PendingSeconds=Clamp(GetIntOption(Options,"LabSeconds",60),0,300);
@@ -209,6 +237,12 @@ function bool PlaceTarget(UTATTarget T,bool Respawning)
     if(Room==None) return False;
     Scale=class'UTATTrainingOptions'.static.Scale(SizeMode);
     T.DrawScale=Scale;T.SetCollisionSize(17*Scale,39*Scale);
+    if(AB!=None && AB.Active)
+    {
+        Pos=AB.Position(T.Index,ExerciseMode,DistanceMode,T.CollisionHeight,RoundElapsed);
+        if(!T.SetLocation(Pos)) return False;
+        T.HomePosition=Pos;T.Health=100;T.bHidden=False;T.SetCollision(True,False,False);T.SetRotation(rot(0,32768,0));return True;
+    }
     for(Attempt=0;Attempt<256;Attempt++)
     {
         Pos=class'UTATSpawnPlanner'.static.InBox(RandomSeed,Room.TargetSpawnMin,Room.TargetSpawnMax);
@@ -229,6 +263,10 @@ function MoveTarget(UTATTarget T,float Delta,float Age)
 {
     local vector Pos,Offset;
     local float Step,Length;
+    if(AB!=None && AB.Active)
+    {
+        T.SetLocation(AB.Position(T.Index,ExerciseMode,DistanceMode,T.CollisionHeight,Age));return;
+    }
     Pos=T.Location;
     if(ExerciseMode==0) return;
     if(ExerciseMode==1) Pos=T.HomePosition+64*Sin(Age*2+T.Index)*SideAxis;
@@ -287,7 +325,13 @@ function StartSession(UTATPlayer P)
     if (P.Weapon==None) return;
     RoundSeed=Rand(65535)+1;
     RandomSeed=RoundSeed;
-    if(!PlaceTrainee(P)) { P.ClientMessage("No safe player start available."); return; }
+    if(AB!=None && AB.Active)
+    {
+        RoundSeed=(AB.Seed+32771*(AB.Leg/2)) & 65535;
+        if(!P.SetLocation(vect(-1100,0,40))) return;
+        P.SetRotation(rot(0,0,0));P.ViewRotation=P.Rotation;P.Velocity=vect(0,0,0);P.Acceleration=vect(0,0,0);
+    }
+    else if(!PlaceTrainee(P)) { P.ClientMessage("No safe player start available."); return; }
     Anchor=P.Location;
     AnchorRotation=P.ViewRotation;
     AnchorRotation.Pitch=0;
@@ -380,7 +424,7 @@ function FinishSession(bool Complete)
 {
     local int I;
     local Projectile P;
-    local string Record;
+    local string Record,Sequence;
     if (!Running) return;
     Running=False;
     LastElapsed=FMax(0,RoundElapsed);
@@ -396,14 +440,20 @@ function FinishSession(bool Complete)
     }
     foreach AllActors(class'Projectile',P)
         if (P.Instigator==Trainee) P.Destroy();
+    Sequence="random-v2";if(AB!=None && AB.Active) Sequence="paired-v1";
     Record="RESULT|version=2|complete="$Complete$"|exercise="$ExerciseMode
         $"|protocol=all-fire-units-v3|weapon="$WeaponLabel(WeaponIndex)$"|unit="$UnitLabel(WeaponIndex)
         $"|distance="$DistanceMode$"|size="$SizeMode$"|fire_style="$FireMask
-        $"|sequence=random-v2|seed="$RoundSeed$"|duration="$SessionDuration$"|elapsed="$LastElapsed$"|shots="$Shots$"|hits="$Hits
+        $"|sequence="$Sequence$"|seed="$RoundSeed$"|duration="$SessionDuration$"|elapsed="$LastElapsed$"|shots="$Shots$"|hits="$Hits
         $"|beam_active="$BeamActive$"|beam_contact="$BeamContact$"|kills="$Eliminations$"|damage="$DamageDealt$"|mean_ms=0|map="$string(Level.Outer.Name)
         $"|anchor="$string(Anchor)$"|yaw="$AnchorRotation.Yaw$"|input=unverified|"$Snapshot;
     Log(Record,'UTAT');
     LastSummary="Accuracy "$int(AccuracyPercent())$"% | Hits "$Hits$" / "$Shots$" | Eliminations "$Eliminations;
+    if(AB!=None && AB.Active)
+    {
+        if(Complete) AB.Record(Self);
+        if(!Complete || AB.Leg==3) AB.Finished=Complete;
+    }
     if (Trainee!=None)
     {
         Trainee.Settings.AddRound(Self,Trainee);
@@ -413,6 +463,11 @@ function FinishSession(bool Complete)
         Trainee.PendingTrainingPanel=False;
         Trainee.bFire=0; Trainee.bAltFire=0;
         if(Trainee.Weapon!=None) Trainee.Weapon.GotoState('Idle');
+        if(AB!=None && AB.Active)
+        {
+            if(!Complete || AB.Finished) EndAB();
+            else Trainee.UpdateSensitivity(AB.Original);
+        }
         if(!SmokeTest) Trainee.ResumeTraining();
     }
 }
