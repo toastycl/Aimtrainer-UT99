@@ -1,3 +1,9 @@
+# 1.1.0-rc1 — test build
+
+UCC rebuilt the package and room on Linux 469e (zero warnings/errors); 16 source-tool tests passed. The native client ran 50 checks, including four A/B legs, restoration after every leg and on cancellation, paired positions and distinct second route, pooled score calculation, progress access and repeating the actual last exercise. The A/B fixture advances the game clock and supplies known counters to check the summary. It is not a physical mouse test. The normal training matrix also passed (199 assertions).
+
+Manual acceptance: try both the Mods menu from outside the room and setup inside it. Compare two familiar sensitivity values; check the original feel after cancelling and after leg four. Inspect summary readability at your normal HUD resolution, then restart UT and check My progress. Keep the v1.0.0 release for comparison.
+
 # Validation — standalone version 1.0.0
 
 | Check | Result |

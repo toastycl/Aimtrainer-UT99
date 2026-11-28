@@ -6,6 +6,14 @@ A simple **standalone practice-room mod for Unreal Tournament 99**, created by *
 
 [**Download the standalone mod + map**](https://github.com/toastycl/Aimtrainer-UT99/releases/download/v1.0.0/UTAT-1.0.0.zip) · [Guía en español](docs/QUICKSTART_ES.md) · [Validation](docs/VALIDATION.md) · [Checksums](downloads/UTAT-1.0.0-SHA256SUMS.txt) · [Release notes](docs/RELEASE_v1.0.0.md)
 
+## Try the 1.1 release candidate
+
+[Download UTAT-1.1.0-rc1.zip](downloads/UTAT-1.1.0-rc1.zip?raw=true) for manual testing with UT99 469e. Install the three files in a test copy using the steps below. The public release above is still 1.0.0.
+
+Choose your normal weapon and a timed exercise, then **Compare sensitivities**. Enter two UT sensitivity values; optional DPI is a manual note for this comparison. Play A–B on one route, then B–A on another. Each pair shares its starting view and clock-driven target paths. You can still move and eliminate targets; weapon spread, your movement and time spent waiting for eliminated targets to return can affect your score. FIRE advances from results; cancel with Cancel round or `AimStop`. Your previous sensitivity returns after every leg. The final screen compares pooled hit percentage and hits/min, lists each attempt, and reports beam contact separately. It does not pick a winner.
+
+**My progress** groups the last 64 completed timed rounds by weapon, observed fire style, exercise, distance, size, duration and random/paired mode. Read the recent attempts, average, best and range; partial/free rounds remain in the usual ten-round history. **Repeat last exercise** launches ordinary practice with the last exercise settings, including after restarting UT.
+
 ## Install and play
 
 Close UT and extract the compiled ZIP into a test copy of **UT99 469e**, preserving folders:
