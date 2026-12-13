@@ -1,8 +1,8 @@
-# Aimtrainer UT99 1.1.0-rc2 — instalar y jugar
+# Aimtrainer UT99 1.1.0 — instalar y jugar
 
 Esta versión vuelve al entrenamiento local dentro de UT. **No requiere Python, IGPlus ni programas auxiliares.**
 
-1. Cierra UT y extrae `UTAT-1.1.0-rc2.zip` en una copia de UT99 469e, conservando las carpetas.
+1. Cierra UT y extrae `UTAT-1.1.0.zip` en una copia de UT99 469e, conservando las carpetas.
 2. Reemplaza `System/UTAT.u`, `System/UTAT.int` y `Maps/DM-UTAT-Room.unr`. No borres tus ini.
 3. Abre el juego normalmente y entra a **Mods → UT99 Aimtrainer**.
 4. Elige arma, tipo de blanco, distancia, tamaño, duración y Hit sound (On/Off). Pulsa **Start training**.

@@ -1,11 +1,9 @@
-# Standalone version 1.0.0
+# Standalone version 1.1.0
 
-[**Download mod + map**](https://github.com/toastycl/Aimtrainer-UT99/releases/download/v1.0.0/UTAT-1.0.0.zip) · [Guía de instalación](../docs/QUICKSTART_ES.md) · [Validation](../docs/VALIDATION.md) · [Checksums](UTAT-1.0.0-SHA256SUMS.txt) · [Release notes](../docs/RELEASE_v1.0.0.md)
+[**Download mod + map**](https://github.com/toastycl/Aimtrainer-UT99/releases/download/v1.1.0/UTAT-1.1.0.zip) · [Guía de instalación](../docs/QUICKSTART_ES.md) · [Validation](../docs/VALIDATION.md) · [Checksums](UTAT-1.1.0-SHA256SUMS.txt) · [Release notes](../docs/RELEASE_v1.1.0.md)
 
-Copy the compiled mod/int/map into UT99 469e and open UT normally. Players need no Python, IGPlus, launcher or helper. Adds random aerial/evasive targets, distance and collision-scaled size options, and persistent native last-ten-round history. All eleven classic weapons, infinite ammo, random safe spawns and timed/free practice remain.
+Version 1.1.0 includes paired A/B sensitivity trials, progress for the last 64 completed timed rounds, repeat last exercise, mixed random movement and optional hit sound. It retains the eleven classic weapons, infinite ammo, configurable targets and persistent ten-round history.
 
-Earlier packages remain historical. Version 1.0.0 is published on [GitHub Releases](https://github.com/toastycl/Aimtrainer-UT99/releases/tag/v1.0.0). The release includes the installable ZIP; the optional checksum remains available here. No production deployment is involved.
+Close UT and replace only `System/UTAT.u`, `System/UTAT.int` and `Maps/DM-UTAT-Room.unr`. Keep your ini files. Players need no Python, IGPlus, compiler, launcher or helper. The sound is embedded in the mod.
 
-## 1.1 release candidate
-
-[Download 1.1.0-rc2](UTAT-1.1.0-rc2.zip?raw=true) for local testing. Adds Mixed random and optional hit sound to RC1. Public release remains 1.0.0.
+The RC2 feature set was accepted by the maintainer on 13 December 2026 and rebuilt as stable 1.1.0. Earlier RC and development packages remain historical. [Version 1.0.0](https://github.com/toastycl/Aimtrainer-UT99/releases/tag/v1.0.0) remains available for rollback. No live server deployment is involved.

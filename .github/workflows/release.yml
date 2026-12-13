@@ -1,0 +1,53 @@
+name: Publish v1.1.0 release
+
+# Publish the already compiled, validated player package after its approved merge.
+# This job does not need UT/UCC and never installs anything on a game server.
+on:
+  push:
+    branches: [main]
+    paths: [downloads/UTAT-1.1.0.zip]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-v1.1.0
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify player archive
+        working-directory: downloads
+        run: |
+          sha256sum --check UTAT-1.1.0-SHA256SUMS.txt
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('UTAT-1.1.0.zip') as archive:
+              assert archive.testzip() is None
+              assert set(archive.namelist()) == {'System/UTAT.u', 'System/UTAT.int', 'Maps/DM-UTAT-Room.unr', 'LEEME.md'}
+              binary = archive.read('System/UTAT.u')
+              assert binary[:4] == bytes.fromhex('c1832a9e')
+              assert b'Version 1.1.0 |' in binary
+              assert b'1.1.0-rc2' not in binary
+              assert archive.read('Maps/DM-UTAT-Room.unr')[:4] == bytes.fromhex('c1832a9e')
+          PY
+      - name: Publish compiled mod and checksum
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.1.0 >/dev/null 2>&1; then
+            echo '::notice::Release v1.1.0 already exists; leaving it unchanged.'
+            exit 0
+          fi
+          gh release create v1.1.0 \
+            downloads/UTAT-1.1.0.zip \
+            downloads/UTAT-1.1.0-SHA256SUMS.txt \
+            --target "$GITHUB_SHA" \
+            --title 'UT99 Aimtrainer v1.1.0' \
+            --notes-file docs/RELEASE_v1.1.0.md \
+            --latest
