@@ -1,3 +1,9 @@
+# 1.1.0-rc2 — test build
+
+UCC rebuilt the package and room on Linux UT99 469e (0 errors, 0 warnings). The source-tool suite passed all 16 tests, the native engine smoke passed 52 checks, and the expanded training matrix passed 282 checks (five exercises × four distances × three sizes, respawns, mixed route determinism, accepted/invalid/beam damage, sound throttling, off preference and unchanged accuracy). The standalone UWindow regression checks mixed exercise and hit sound across room travel, comparisons and quick repeat. The sound is an original short WAV embedded inside UTAT.u; test runs use -nosound, so actual audibility, volume and mouse feel remain manual acceptance items.
+
+Manual acceptance: select Mixed random, watch all three movement styles, shoot with hit sound On and Off, confirm misses remain silent, then compare sensitivities and restart UT to confirm persistence. The public version remains 1.0.0.
+
 # 1.1.0-rc1 — test build
 
 UCC rebuilt the package and room on Linux 469e (zero warnings/errors); 16 source-tool tests passed. The native client ran 50 checks, including four A/B legs, restoration after every leg and on cancellation, paired positions and distinct second route, pooled score calculation, progress access and repeating the actual last exercise. The A/B fixture advances the game clock and supplies known counters to check the summary. It is not a physical mouse test. The normal training matrix also passed (199 assertions).

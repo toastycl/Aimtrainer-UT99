@@ -11,7 +11,7 @@ function EnsureSettings()
         return;
     Settings = new(None) class'UTATStore';
     Settings.ActiveProfile = Clamp(Settings.ActiveProfile, 0, 2);
-    Settings.Exercise = Clamp(Settings.Exercise, 0, 3);
+    Settings.Exercise = Clamp(Settings.Exercise, 0, 4);
     Settings.TargetDistance=Clamp(Settings.TargetDistance,0,3);
     Settings.TargetSize=Clamp(Settings.TargetSize,0,2);
     Settings.HistoryCount=Clamp(Settings.HistoryCount,0,10);
@@ -102,13 +102,18 @@ exec function AimSmoothing()
 exec function AimExercise(int Mode)
 {
     EnsureSettings();
-    if (CanConfigure() && Mode >= 0 && Mode <= 3)
+    if (CanConfigure() && Mode >= 0 && Mode <= 4)
     {
         Settings.Exercise = Mode;
         Settings.SaveConfig();
     }
 }
 
+exec function AimHitSound(int Enabled)
+{
+    EnsureSettings();
+    if(CanConfigure()) {Settings.bHitSound=Enabled!=0;Settings.SaveConfig();}
+}
 exec function AimDistance(int Mode)
 {
     EnsureSettings();
@@ -253,7 +258,7 @@ exec function AimHelp()
 {
     ClientMessage("Mods > UT99 Aimtrainer opens the training panel.");
     ClientMessage("AimSave 0..2 | AimProfile 0..2 | AimSensitivity 1.8 | AimSmoothing");
-    ClientMessage("AimWeapon 0..10 | AimExercise 0=static,1=strafe,2=evasive,3=aerial | AimDuration 0=free or 60");
+    ClientMessage("AimWeapon 0..10 | AimExercise 0=static,1=strafe,2=evasive,3=aerial,4=mixed | AimHitSound 0/1 | AimDuration 0=free or 60");
     ClientMessage("AimDistance 0=mixed,1=close,2=medium,3=far | AimSize 0=normal,1=small,2=large");
     ClientMessage("AimStart | AimFinish | AimRestart | AimStop | AimMenu");
 }

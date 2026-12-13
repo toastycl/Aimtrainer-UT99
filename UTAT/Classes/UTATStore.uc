@@ -11,7 +11,8 @@ struct AimProfile
 };
 var config AimProfile Profiles[3];
 var config int ActiveProfile;
-var config int Exercise; // 0 static, 1 strafe, 2 evasive, 3 aerial
+var config int Exercise; // 0 static, 1 strafe, 2 evasive, 3 aerial, 4 mixed
+var config bool bHitSound;
 var config int WeaponIndex;
 var config int Duration;
 var config int TargetDistance,TargetSize;
@@ -126,4 +127,5 @@ function AddRound(UTATGame G,UTATPlayer P)
 defaultproperties
 {
     Duration=60
+    bHitSound=True
 }

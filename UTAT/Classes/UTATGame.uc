@@ -1,7 +1,10 @@
 class UTATGame extends DeathMatchPlus;
+#exec AUDIO IMPORT FILE=Sounds\HitConfirm.wav NAME=HitConfirm GROUP=Training
 var UTATComparison AB;
 var float PendingA,PendingB;
-var int PendingDPI;
+var int PendingDPI,PendingHitSound;
+var bool bSessionHitSound;
+var float LastHitSoundAt;
 var UTATPlayer Trainee;
 var UTATTarget Targets[3];
 var UTATShot ActiveShot;
@@ -59,7 +62,8 @@ function InitGame(string Options, out string Error)
     PendingA=float(ParseOption(Options,"SensA"));PendingB=float(ParseOption(Options,"SensB"));
     PendingDPI=Clamp(GetIntOption(Options,"DPI",0),0,64000);
     PendingWeapon=Clamp(GetIntOption(Options,"LabWeapon",0),0,10);
-    PendingExercise=Clamp(GetIntOption(Options,"LabExercise",0),0,3);
+    PendingExercise=Clamp(GetIntOption(Options,"LabExercise",0),0,4);
+    PendingHitSound=GetIntOption(Options,"LabHitSound",-1);
     PendingSeconds=Clamp(GetIntOption(Options,"LabSeconds",60),0,300);
     RandomSeed=Rand(65535)+1;
     // Global DeathMatch bot/tournament preferences must never populate the room.
@@ -181,6 +185,7 @@ function AddDefaultInventory(Pawn P)
         UTATPlayer(P).Settings.Duration=PendingSeconds;
         UTATPlayer(P).Settings.TargetDistance=PendingDistance;
         UTATPlayer(P).Settings.TargetSize=PendingSize;
+        if(PendingHitSound>=0) UTATPlayer(P).Settings.bHitSound=PendingHitSound!=0;
     }
     GiveTrainingWeapon(UTATPlayer(P), UTATPlayer(P).Settings.WeaponIndex);
 }
@@ -232,7 +237,7 @@ function bool ValidTargetPosition(UTATTarget T,vector Pos)
 function bool PlaceTarget(UTATTarget T,bool Respawning)
 {
     local int Attempt;
-    local vector Pos;
+    local vector Pos,BasePos;
     local float Scale;
     if(Room==None) return False;
     Scale=class'UTATTrainingOptions'.static.Scale(SizeMode);
@@ -243,6 +248,8 @@ function bool PlaceTarget(UTATTarget T,bool Respawning)
         if(!T.SetLocation(Pos)) return False;
         T.HomePosition=Pos;T.Health=100;T.bHidden=False;T.SetCollision(True,False,False);T.SetRotation(rot(0,32768,0));return True;
     }
+    if(ExerciseMode==4) T.MotionSeed=int(65536*class'UTATSpawnPlanner'.static.Unit(RandomSeed));
+    T.MotionStarted=RoundElapsed;
     for(Attempt=0;Attempt<256;Attempt++)
     {
         Pos=class'UTATSpawnPlanner'.static.InBox(RandomSeed,Room.TargetSpawnMin,Room.TargetSpawnMax);
@@ -250,10 +257,18 @@ function bool PlaceTarget(UTATTarget T,bool Respawning)
         Pos.X=-500+1950*class'UTATSpawnPlanner'.static.Unit(RandomSeed);
         Pos.Z=T.CollisionHeight+1;
         if(ExerciseMode==3) Pos.Z=200+400*class'UTATSpawnPlanner'.static.Unit(RandomSeed);
+        BasePos=Pos;
+        if(ExerciseMode==4)
+        {
+            // Leave enough space to change direction and altitude without hitting walls.
+            if(Abs(BasePos.X)>1360 || Abs(BasePos.Y)>780) continue;
+            if(!ValidTargetPosition(T,BasePos)) continue;
+            Pos+=class'UTATTrainingOptions'.static.MixedOffset(T.MotionSeed,T.Index,0);
+        }
         if(!ValidTargetPosition(T,Pos)) continue;
-        if(Respawning && VSize(Pos-T.HomePosition)<180) continue;
+        if(Respawning && VSize(BasePos-T.HomePosition)<180) continue;
         if(!T.SetLocation(Pos)) continue;
-        T.HomePosition=Pos;T.TrainingGoal=Pos;T.MoveRemaining=0;T.Jumping=False;T.BurstRemaining=0;
+        T.HomePosition=BasePos;T.TrainingGoal=Pos;T.MoveRemaining=0;T.Jumping=False;T.BurstRemaining=0;
         T.Health=100;T.bHidden=False;T.SetCollision(True,False,False);
         T.SetRotation(rotator(Trainee.Location-Pos));return True;
     }
@@ -269,7 +284,9 @@ function MoveTarget(UTATTarget T,float Delta,float Age)
     }
     Pos=T.Location;
     if(ExerciseMode==0) return;
-    if(ExerciseMode==1) Pos=T.HomePosition+64*Sin(Age*2+T.Index)*SideAxis;
+    if(ExerciseMode==4)
+        Pos=T.HomePosition+class'UTATTrainingOptions'.static.MixedOffset(T.MotionSeed,T.Index,Age-T.MotionStarted);
+    else if(ExerciseMode==1) Pos=T.HomePosition+64*Sin(Age*2+T.Index)*SideAxis;
     else
     {
         T.MoveRemaining-=Delta;
@@ -350,6 +367,7 @@ function StartSession(UTATPlayer P)
     DistanceMode=P.Settings.TargetDistance;SizeMode=P.Settings.TargetSize;FireMask=0;
     StartedAt=Level.TimeSeconds;
     RoundElapsed=0;BeamActive=0;BeamContact=0;
+    bSessionHitSound=P.Settings.bHitSound;LastHitSoundAt=-10;
     HasResult=False; ResultsDismissed=False;
     Running=True;
     for (I=0; I<3; I++)
@@ -385,6 +403,13 @@ function bool AcceptDamage(UTATTarget T, int Damage)
         Hits++;
     }
     DamageDealt+=Min(Damage,T.Health);
+    // A direct hit, splash or beam contact uses the same confirmation.
+    // Throttle rapid fragments/continuous beams, without touching hit accounting.
+    if(bSessionHitSound && Trainee!=None && RoundElapsed-LastHitSoundAt>=0.09)
+    {
+        LastHitSoundAt=RoundElapsed;
+        Trainee.PlaySound(Sound'UTAT.Training.HitConfirm',SLOT_None,1.0,True,128);
+    }
     return True;
 }
 function UpdateRound(float Delta)

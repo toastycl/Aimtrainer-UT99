@@ -1,5 +1,5 @@
 class UTATPanel extends UWindowDialogClientWindow;
-var UWindowComboControl WeaponControl,ExerciseControl,DurationControl,DistanceControl,SizeControl;
+var UWindowComboControl WeaponControl,ExerciseControl,DurationControl,DistanceControl,SizeControl,HitSoundControl;
 var UWindowSmallButton StartButton,FinishButton,CancelButton,AboutButton,HistoryButton;
 var UWindowSmallButton CompareButton,RepeatButton,ProgressButton;
 var float StartA,StartB;
@@ -22,11 +22,12 @@ function UWindowSmallButton AddButton(float X,float Y,float W,string Caption)
 function Created()
 {
     local int I;
+    local UTATStore Pref;
     Super.Created();Initializing=True;P=UTATPlayer(GetPlayerOwner());
     WeaponControl=AddChoice(52,"Weapon");
     for(I=0;I<11;I++) WeaponControl.AddItem(class'UTATWeaponCatalog'.static.Label(I));
     ExerciseControl=AddChoice(84,"Targets");
-    for(I=0;I<4;I++) ExerciseControl.AddItem(class'UTATTrainingOptions'.static.Exercise(I));
+    for(I=0;I<5;I++) ExerciseControl.AddItem(class'UTATTrainingOptions'.static.Exercise(I));
     DistanceControl=AddChoice(116,"Distance");
     for(I=0;I<4;I++) DistanceControl.AddItem(class'UTATTrainingOptions'.static.Distance(I));
     SizeControl=AddChoice(148,"Target size");
@@ -35,23 +36,28 @@ function Created()
     DurationControl=AddChoice(180,"Round");
     DurationControl.AddItem("60 seconds","60");DurationControl.AddItem("30 seconds","30");
     DurationControl.AddItem("120 seconds","120");DurationControl.AddItem("Free practice","0");
+    HitSoundControl=AddChoice(212,"Hit sound");
+    HitSoundControl.AddItem("On","1");HitSoundControl.AddItem("Off","0");
+    Pref=new(None) class'UTATStore';
+    HitSoundControl.SetSelectedIndex(0);if(!Pref.bHitSound) HitSoundControl.SetSelectedIndex(1);
     WeaponControl.SetSelectedIndex(0);ExerciseControl.SetSelectedIndex(0);DurationControl.SetSelectedIndex(0);
     if(P!=None)
     {
         P.EnsureSettings();WeaponControl.SetSelectedIndex(P.Settings.WeaponIndex);
+        HitSoundControl.SetSelectedIndex(0);if(!P.Settings.bHitSound) HitSoundControl.SetSelectedIndex(1);
         ExerciseControl.SetSelectedIndex(P.Settings.Exercise);
         DistanceControl.SetSelectedIndex(P.Settings.TargetDistance);SizeControl.SetSelectedIndex(P.Settings.TargetSize);
         if(P.Settings.Duration==0) DurationControl.SetSelectedIndex(3);
         else if(P.Settings.Duration==30) DurationControl.SetSelectedIndex(1);
         else if(P.Settings.Duration==120) DurationControl.SetSelectedIndex(2);
     }
-    StartButton=AddButton(16,216,190,"Start training");
-    CompareButton=AddButton(218,216,190,"Compare sensitivities");
-    RepeatButton=AddButton(16,280,190,"Repeat last exercise");
-    ProgressButton=AddButton(218,280,190,"My progress");
-    FinishButton=AddButton(16,248,190,"Finish round");CancelButton=AddButton(218,248,190,"Cancel round");
-    AboutButton=AddButton(16,344,190,"About / Credits");
-    HistoryButton=AddButton(218,344,190,"Round history");Initializing=False;
+    StartButton=AddButton(16,244,190,"Start training");
+    CompareButton=AddButton(218,244,190,"Compare sensitivities");
+    RepeatButton=AddButton(16,300,190,"Repeat last exercise");
+    ProgressButton=AddButton(218,300,190,"My progress");
+    FinishButton=AddButton(16,272,190,"Finish round");CancelButton=AddButton(218,272,190,"Cancel round");
+    AboutButton=AddButton(16,356,190,"About / Credits");
+    HistoryButton=AddButton(218,356,190,"Round history");Initializing=False;
 }
 function Paint(Canvas C,float X,float Y)
 {
@@ -65,11 +71,11 @@ function Paint(Canvas C,float X,float Y)
     CancelButton.bDisabled=G==None || (!G.Running && (G.AB==None || !G.AB.Active));
     StartButton.bDisabled=G!=None && (G.Running || (G.AB!=None && G.AB.Active));
     CompareButton.bDisabled=StartButton.bDisabled;RepeatButton.bDisabled=StartButton.bDisabled;
-    ClipText(C,16,316,Status);
+    ClipText(C,16,332,Status);
 }
 function Notify(UWindowDialogControl C,byte E)
 {
-    local int Weapon,Exercise,Duration,Distance,Size;
+    local int Weapon,Exercise,Duration,Distance,Size,HitSound;
     local UTATCompareWindow W;
     local UTATStore Pref;
     local string URL;
@@ -101,17 +107,18 @@ function Notify(UWindowDialogControl C,byte E)
         if(G!=None && G.Running) return;
         Weapon=Max(0,WeaponControl.GetSelectedIndex());Exercise=Max(0,ExerciseControl.GetSelectedIndex());
         Distance=Max(0,DistanceControl.GetSelectedIndex());Size=Max(0,SizeControl.GetSelectedIndex());
+        HitSound=int(HitSoundControl.GetValue2());
         Duration=int(DurationControl.GetValue2());if(DurationControl.GetValue2()=="") Duration=60;
         if(C==RepeatButton) Duration=Pref.RepeatSeconds;
         if(P==None || !(string(P.Level.Outer.Name)~="DM-UTAT-Room"))
         {
-            URL="DM-UTAT-Room?Game=UTAT.UTATGame?Mutator=?AutoStart=1?LabWeapon="$Weapon$"?LabExercise="$Exercise$"?LabSeconds="$Duration$"?LabDistance="$Distance$"?LabSize="$Size;
+            URL="DM-UTAT-Room?Game=UTAT.UTATGame?Mutator=?AutoStart=1?LabWeapon="$Weapon$"?LabExercise="$Exercise$"?LabSeconds="$Duration$"?LabDistance="$Distance$"?LabSize="$Size$"?LabHitSound="$HitSound;
             if(StartA>0) URL=URL$"?SensA="$StartA$"?SensB="$StartB$"?DPI="$StartDPI;
             if(G!=None && G.ClientTest) URL=URL$"?ClientTest=1?AutoStartCheck=1";
             GetPlayerOwner().ClientTravel(URL,TRAVEL_Absolute,False);
             ParentWindow.Close();Root.Console.CloseUWindow();return;
         }
-        P.AimWeapon(Weapon);P.AimExercise(Exercise);P.AimDuration(Duration);P.AimDistance(Distance);P.AimSize(Size);
+        P.AimWeapon(Weapon);P.AimExercise(Exercise);P.AimDuration(Duration);P.AimDistance(Distance);P.AimSize(Size);P.AimHitSound(HitSound);
         if(StartA>0) {G.StartAB(P,StartA,StartB,StartDPI);StartA=0;} else P.AimStart();
         ParentWindow.Close();P.ResumeTraining();
     }

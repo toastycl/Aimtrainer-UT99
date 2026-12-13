@@ -20,6 +20,12 @@ function vector Position(int Slot,int Exercise,int Distance,float Height,float A
     else if(Distance==2) D=1275;
     else D=1900;
     V.X=-1100+D;V.Y=(Slot-1)*300+60*Sin(Phase);V.Z=Height+1;
+    if(Exercise==4)
+    {
+        // Wider lanes keep all three moving targets distinct during mixed paired routes.
+        V.Y=(Slot-1)*420+35*Sin(Phase);
+        return V+class'UTATTrainingOptions'.static.MixedOffset(Route,Slot,Age);
+    }
     if(Exercise>0) V.Y+=95*Sin(2*Age+Phase);
     if(Exercise==2)
     {

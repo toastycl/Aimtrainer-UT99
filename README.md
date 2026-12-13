@@ -8,9 +8,11 @@ A simple **standalone practice-room mod for Unreal Tournament 99**, created by *
 
 ## Try the 1.1 release candidate
 
-[Download UTAT-1.1.0-rc1.zip](downloads/UTAT-1.1.0-rc1.zip?raw=true) for manual testing with UT99 469e. Install the three files in a test copy using the steps below. The public release above is still 1.0.0.
+[Download UTAT-1.1.0-rc2.zip](downloads/UTAT-1.1.0-rc2.zip?raw=true) for manual testing with UT99 469e. Install the three files in a test copy using the steps below. The public release above is still 1.0.0.
 
 Choose your normal weapon and a timed exercise, then **Compare sensitivities**. Enter two UT sensitivity values; optional DPI is a manual note for this comparison. Play A–B on one route, then B–A on another. Each pair shares its starting view and clock-driven target paths. You can still move and eliminate targets; weapon spread, your movement and time spent waiting for eliminated targets to return can affect your score. FIRE advances from results; cancel with Cancel round or `AimStop`. Your previous sensitivity returns after every leg. The final screen compares pooled hit percentage and hits/min, lists each attempt, and reports beam contact separately. It does not pick a winner.
+
+**Mixed random** alternates lateral strafes, evasive/jump patterns and aerial movement during each round. The paired A/B routes remain time/seed matched. **Hit sound** provides an original, short confirmation tone on accepted target damage (including beam and splash contact); enabled by default, selectable On/Off in the menu, with rapid hits throttled so audio does not overwhelm weapon sounds. No change to accuracy accounting.
 
 **My progress** groups the last 64 completed timed rounds by weapon, observed fire style, exercise, distance, size, duration and random/paired mode. Read the recent attempts, average, best and range; partial/free rounds remain in the usual ten-round history. **Repeat last exercise** launches ordinary practice with the last exercise settings, including after restarting UT.
 

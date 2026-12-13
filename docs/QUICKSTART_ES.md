@@ -1,11 +1,11 @@
-# Aimtrainer UT99 1.1.0-rc1 — instalar y jugar
+# Aimtrainer UT99 1.1.0-rc2 — instalar y jugar
 
 Esta versión vuelve al entrenamiento local dentro de UT. **No requiere Python, IGPlus ni programas auxiliares.**
 
-1. Cierra UT y extrae `UTAT-1.1.0-rc1.zip` en una copia de UT99 469e, conservando las carpetas.
+1. Cierra UT y extrae `UTAT-1.1.0-rc2.zip` en una copia de UT99 469e, conservando las carpetas.
 2. Reemplaza `System/UTAT.u`, `System/UTAT.int` y `Maps/DM-UTAT-Room.unr`. No borres tus ini.
 3. Abre el juego normalmente y entra a **Mods → UT99 Aimtrainer**.
-4. Elige arma, tipo de blanco, distancia, tamaño y duración. Pulsa **Start training**.
+4. Elige arma, tipo de blanco, distancia, tamaño, duración y Hit sound (On/Off). Pulsa **Start training**.
 5. Al terminar aparecen las estadísticas sobre la sala. Suelta el disparo y presiona un nuevo disparo primario para volver al selector.
 
 Hay once armas clásicas, con secundarios disponibles, munición infinita, tres blancos de 100 HP y spawns aleatorios separados. En práctica libre usa Finish round; abrir el menú pausa la ronda. `AimMenu`, `AimRestart`, `AimFinish` y `AimStop` siguen disponibles.
@@ -24,13 +24,15 @@ Elige arma, blancos, distancia, tamaño y una duración con límite. Abre **Comp
 - **Lateral strafe:** movimiento lateral.
 - **Evasive / jumps:** cambios de dirección/velocidad y saltos y aceleraciones tipo dodge, todos simulados.
 - **Random aerial:** posiciones y trayectorias aleatorias en el aire.
+- **Mixed random:** cada blanco alterna movimientos laterales, evasivos/saltos y aéreos en orden variable, con transiciones suaves. En A/B se repiten las mismas rutas por pareja.
+- **Hit sound:** confirmación breve de impacto, activada por defecto. Se puede apagar y se guarda en la configuración del mod; también `AimHitSound 0` / `AimHitSound 1` entre rondas. No cambia el accuracy ni requiere archivos de sonido externos.
 - **Distance:** Mixed, Close, Medium o Far. Son bandas horizontales desde tu posición inicial, no metros ni una distancia fija mientras te mueves.
 - **Target size:** Normal, Small (60%) o Large (140%). Cambian el modelo y su cilindro de impacto.
 - **Round history:** últimas diez rondas, persistentes entre partidas, tres por página. Incluye sensi, arma, ejercicio, distancia, tamaño, disparo primario/secundario/mixto, accuracy, beam, eliminaciones y tiempo. Las rondas terminadas antes del tiempo o canceladas se marcan partial.
 
 Los aéreos son dummies flotantes para entrenar puntería. Los saltos evasivos son trayectorias de práctica; no replican la física exacta de jugadores humanos. No hay ping ni netcode simulado.
 
-Para probar: Sniper / Random aerial / Medium / Normal / 30 segundos. Después repite con Small, luego con Evasive / jumps. Al terminar, vuelve al selector con un disparo nuevo y abre Round history. Compara varias rondas con condiciones iguales; los puntos de aparición siguen siendo aleatorios.
+Para probar: Shock Rifle / Mixed random / Mixed distance / Normal / 30 segundos / Hit sound On. Al acertar, debe oírse un tono breve; al fallar, no. Repite con Hit sound Off y otras armas. Después repite con Small, luego con Evasive / jumps. Al terminar, vuelve al selector con un disparo nuevo y abre Round history. Compara varias rondas con condiciones iguales; los puntos de aparición siguen siendo aleatorios.
 
 ## Si probaste una versión anterior
 

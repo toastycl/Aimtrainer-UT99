@@ -9,10 +9,11 @@
 - Last ten rounds in native paginated UI, persisted in the mod's own configuration.
 - Standalone installation without Python/helper requirements for players.
 
-## In test: 1.1.0-rc1
+## In test: 1.1.0-rc2
 
 - Timed four-leg sensitivity comparisons, two paired routes and pooled/per-leg results.
 - Local progress by exercise over 64 completed timed rounds and quick repeat.
+- Mixed random movement (lateral, evasive/jump, aerial) and optional hit confirmation sound.
 
 ## Future ideas — not implemented
 
