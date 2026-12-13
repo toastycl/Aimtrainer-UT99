@@ -2,9 +2,19 @@
 
 A simple **standalone practice-room mod for Unreal Tournament 99**, created by **ToastyCL** for the entire UT99 community. Install the mod/map, open UT, choose a weapon and train using your normal mouse settings.
 
-**[Version 1.0.0 — first public release](https://github.com/toastycl/Aimtrainer-UT99/releases/tag/v1.0.0).** No Python, IGPlus, launcher or external helper is required to play. The earlier network/latency experiment is deferred; the current focus is the training experience inside UT.
+**[Version 1.1.0 — sensitivity comparison and training progress](https://github.com/toastycl/Aimtrainer-UT99/releases/tag/v1.1.0).** No Python, IGPlus, launcher or external helper is required to play. The earlier network/latency experiment is deferred; the current focus is the training experience inside UT.
 
-[**Download the standalone mod + map**](https://github.com/toastycl/Aimtrainer-UT99/releases/download/v1.0.0/UTAT-1.0.0.zip) · [Guía en español](docs/QUICKSTART_ES.md) · [Validation](docs/VALIDATION.md) · [Checksums](downloads/UTAT-1.0.0-SHA256SUMS.txt) · [Release notes](docs/RELEASE_v1.0.0.md)
+[**Download the standalone mod + map**](https://github.com/toastycl/Aimtrainer-UT99/releases/download/v1.1.0/UTAT-1.1.0.zip) · [Guía en español](docs/QUICKSTART_ES.md) · [Validation](docs/VALIDATION.md) · [Checksums](downloads/UTAT-1.1.0-SHA256SUMS.txt) · [Release notes](docs/RELEASE_v1.1.0.md)
+
+## New in 1.1.0
+
+The RC2 feature set has been accepted by the maintainer and promoted to the stable 1.1.0 release. Install or update the three mod/map files using the steps below; keep your ini files.
+
+Choose your normal weapon and a timed exercise, then **Compare sensitivities**. Enter two UT sensitivity values; optional DPI is a manual note for this comparison. Play A–B on one route, then B–A on another. Each pair shares its starting view and clock-driven target paths. You can still move and eliminate targets; weapon spread, your movement and time spent waiting for eliminated targets to return can affect your score. FIRE advances from results; cancel with Cancel round or `AimStop`. Your previous sensitivity returns after every leg. The final screen compares pooled hit percentage and hits/min, lists each attempt, and reports beam contact separately. It does not pick a winner.
+
+**Mixed random** alternates lateral strafes, evasive/jump patterns and aerial movement during each round. The paired A/B routes remain time/seed matched. **Hit sound** provides an original, short confirmation tone on accepted target damage (including beam and splash contact); enabled by default, selectable On/Off in the menu, with rapid hits throttled so audio does not overwhelm weapon sounds. No change to accuracy accounting.
+
+**My progress** groups the last 64 completed timed rounds by weapon, observed fire style, exercise, distance, size, duration and random/paired mode. Read the recent attempts, average, best and range; partial/free rounds remain in the usual ten-round history. **Repeat last exercise** launches ordinary practice with the last exercise settings, including after restarting UT.
 
 ## Install and play
 
@@ -43,7 +53,7 @@ Use your usual DPI, sensitivity and input backend. Change hardware DPI in mouse 
 
 | Setting | Choices |
 | --- | --- |
-| Targets | Static, lateral strafe, evasive with direction/speed changes and simulated jumps, random aerial movement |
+| Targets | Static, lateral strafe, evasive with direction/speed changes and simulated jumps, random aerial movement, mixed random |
 | Distance | Mixed, close (700–1050), medium (1150–1550), far (1750–2300 horizontal UT units) |
 | Target size | Normal, small (60%), large (140%); mesh and collision cylinder scale together |
 
@@ -53,7 +63,7 @@ Aerial targets spawn with their center at random heights of 200–600 UT units a
 
 History is a review of your trials, not an automatic sensitivity recommendation. Compare the same weapon, fire style, target settings and duration over several completed rounds. Placement remains random, DPI/input backend is not detected, and player movement can change the actual engagement distance.
 
-[Roadmap](docs/ROADMAP.md). Optional repeatable scenarios remain a future idea. IGPlus/ping is [deferred](docs/WIP_SELECTABLE_PING.md); its historical files remain isolated under `experimental/igplus/` and excluded from the player package.
+[Roadmap](docs/ROADMAP.md). Manually selected seeds outside paired A/B remain a future idea. IGPlus/ping is [deferred](docs/WIP_SELECTABLE_PING.md); its historical files remain isolated under `experimental/igplus/` and excluded from the player package.
 
 ## About
 

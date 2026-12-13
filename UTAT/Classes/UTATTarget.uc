@@ -2,7 +2,8 @@
 class UTATTarget extends Pawn;
 var UTATGame Trainer;
 var vector HomePosition;
-var int Index;
+var int Index,MotionSeed;
+var float MotionStarted;
 var float ReadyAt,MoveRemaining,MoveSpeed,JumpAge,BurstRemaining;
 var vector TrainingGoal;
 var bool Jumping;

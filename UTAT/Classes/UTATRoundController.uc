@@ -7,7 +7,8 @@ function Tick(float Delta)
     if(Trainer.AutoStart && Trainer.Trainee!=None && Trainer.Trainee.Player!=None)
     {
         Trainer.AutoStart=False;
-        Trainer.Trainee.AimStart();
+        if(Trainer.PendingA>0) Trainer.StartAB(Trainer.Trainee,Trainer.PendingA,Trainer.PendingB,Trainer.PendingDPI);
+        else Trainer.Trainee.AimStart();
         Trainer.Trainee.ResumeTraining();
     }
     if(Trainer.Trainee!=None && Trainer.Trainee.PendingTrainingPanel)
